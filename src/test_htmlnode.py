@@ -3,6 +3,7 @@ import unittest
 from textnode import TextNode, TextType
 from htmlnode import HTMLNode
 from htmlnode import LeafNode
+from htmlnode import ParentNode
 
 
 
@@ -57,6 +58,17 @@ class TestLeafNode(unittest.TestCase):
             LeafNode("div", None).to_html()
 
 
+class TestParentNode(unittest.TestCase):
+    def test_to_html(self):
+        node = ParentNode("div", [TextNode("Hello", TextType.TEXT_BOLD)])
+        with self.assertRaises(ValueError):
+            ParentNode(None, [TextNode("Hello", TextType.TEXT_BOLD)]).to_html()
+        with self.assertRaises(ValueError):
+            ParentNode("div", None).to_html()
+        node2 = ParentNode("div", [LeafNode("span", "World")])
+        self.assertEqual(node2.to_html(), "<div><span>World</span></div>")
+        node3 = ParentNode("div", [LeafNode("span", "World", {"href": "http://example.com"})])
+        self.assertEqual(node3.to_html(), '<div><span href="http://example.com">World</span></div>')
 
 
 
