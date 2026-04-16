@@ -5,6 +5,7 @@ from textnode import text_node_to_html
 from textnode import split_nodes_delimiter
 from textnode import split_nodes_image
 from textnode import split_nodes_link
+from textnode import text_to_textnodes
 
 
 
@@ -40,9 +41,6 @@ class TestTextNode(unittest.TestCase):
 
         node2 = TextNode("This is a text node", TextType.TEXT_HTML)
         self.assertEqual(text_node_to_html(node2), "This is a text node")
-
-        node3 = TextNode("This is a text node", TextType.TEXT_MARKDOWN)
-        self.assertEqual(text_node_to_html(node3), "This is a text node")
 
         node4 = TextNode("This is a text node", TextType.TEXT_ITALIC)
         self.assertEqual(text_node_to_html(node4), "<i>This is a text node</i>")
@@ -111,7 +109,7 @@ class TestTextNode(unittest.TestCase):
     def test_split_nodes_image(self):
         nodes = [
             TextNode("This is a text node", TextType.TEXT_PLAIN),
-            TextNode("![Alt text](http://example.com/image.jpg)", TextType.TEXT_MARKDOWN),
+            TextNode("![Alt text](http://example.com/image.jpg)", TextType.TEXT_PLAIN),
             TextNode("This is another text node", TextType.TEXT_PLAIN)
         ]
         result = split_nodes_image(nodes)
@@ -127,7 +125,7 @@ class TestTextNode(unittest.TestCase):
     def test_split_nodes_link(self):
         nodes = [
             TextNode("This is a text node", TextType.TEXT_PLAIN),
-            TextNode("[Google](http://google.com)", TextType.TEXT_MARKDOWN),
+            TextNode("[Google](http://google.com)", TextType.TEXT_PLAIN),
             TextNode("This is another text node", TextType.TEXT_PLAIN)
         ]
         result = split_nodes_link(nodes)
@@ -144,6 +142,23 @@ class TestTextNode(unittest.TestCase):
         node = TextNode("This is a text node", TextType.TEXT_BOLD)
         expected_repr = "TextNode(This is a text node, text/bold, None)"
         self.assertEqual(repr(node), expected_repr)
+
+    def test_text_to_textnodes(self):
+        text = "This is **text** with an *italic* word and a `code block` and an ![obi wan image](https://i.imgur.com/fJRm4Vk.jpeg) and a [link](https://boot.dev)"
+        nodes = text_to_textnodes(text)
+        expected = [
+            TextNode("This is ", TextType.TEXT_PLAIN),
+            TextNode("text", TextType.TEXT_BOLD),
+            TextNode(" with an ", TextType.TEXT_PLAIN),
+            TextNode("italic", TextType.TEXT_ITALIC),
+            TextNode(" word and a ", TextType.TEXT_PLAIN),
+            TextNode("code block", TextType.CODE),
+            TextNode(" and an ", TextType.TEXT_PLAIN),
+            TextNode("obi wan image", TextType.IMAGE, "https://i.imgur.com/fJRm4Vk.jpeg"),
+            TextNode(" and a ", TextType.TEXT_PLAIN),
+            TextNode("link", TextType.LINK, "https://boot.dev"),
+        ]
+        self.assertEqual(nodes, expected)
 
 
 if __name__ == "__main__":

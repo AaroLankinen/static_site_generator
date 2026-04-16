@@ -5,7 +5,6 @@ from extract_markdown import extract_markdown_links
 class TextType(Enum):
     TEXT_PLAIN = "text/plain"
     TEXT_HTML = "text/html"
-    TEXT_MARKDOWN = "text/markdown"
     TEXT_ITALIC = "text/italic"
     TEXT_BOLD = "text/bold"
     LINK = "link"
@@ -34,10 +33,6 @@ def text_node_to_html(node: TextNode) -> str:
     if node.text_type == TextType.TEXT_PLAIN:
         return node.text
     elif node.text_type == TextType.TEXT_HTML:
-        return node.text
-    elif node.text_type == TextType.TEXT_MARKDOWN:
-        # For simplicity, we'll just return the markdown text as is.
-        # In a real implementation, you would convert markdown to HTML here.
         return node.text
     elif node.text_type == TextType.TEXT_ITALIC:
         return f"<i>{node.text}</i>"
@@ -79,10 +74,16 @@ def split_nodes_delimiter(nodes: list[TextNode], delimiter: str, text_type: Text
     return result
 
 
+
+'''
+This function takes a list of TextNode objects and returns a list of TextNode objects where any markdown image syntax 
+(e.g. ![alt text](url)) is split into separate TextNode objects for the alt text and the URL. The alt text is 
+represented as a TextNode with the IMAGE text type, and the URL is represented as a TextNode with the TEXT_PLAIN text type.
+'''
 def split_nodes_image(old_nodes: list[TextNode]) -> list[TextNode]:
     result = []
     for node in old_nodes:
-        if node.text_type != TextType.TEXT_MARKDOWN:
+        if node.text_type != TextType.TEXT_PLAIN:
             result.append(node)
             continue
         images = extract_markdown_images(node.text)
@@ -102,10 +103,16 @@ def split_nodes_image(old_nodes: list[TextNode]) -> list[TextNode]:
             result.append(TextNode(node.text[last_index:], TextType.TEXT_PLAIN))
     return result
 
+
+'''
+This function takes a list of TextNode objects and returns a list of TextNode objects where any markdown link syntax 
+(e.g. [link text](url)) is split into separate TextNode objects for the link text and the URL. The link text is 
+represented as a TextNode with the LINK text type, and the URL is represented as a TextNode with the TEXT_PLAIN text type.
+'''
 def split_nodes_link(old_nodes: list[TextNode]) -> list[TextNode]:
     result = []
     for node in old_nodes:
-        if node.text_type != TextType.TEXT_MARKDOWN:
+        if node.text_type != TextType.TEXT_PLAIN:
             result.append(node)
             continue
         links = extract_markdown_links(node.text)
@@ -125,3 +132,14 @@ def split_nodes_link(old_nodes: list[TextNode]) -> list[TextNode]:
             result.append(TextNode(node.text[last_index:], TextType.TEXT_PLAIN))
     return result
 
+
+def text_to_textnodes(text: str) -> list[TextNode]:
+    nodes = [TextNode(text, TextType.TEXT_PLAIN)]
+    nodes = split_nodes_image(nodes)
+    nodes = split_nodes_link(nodes)
+    nodes = split_nodes_delimiter(nodes, "**", TextType.TEXT_BOLD)
+    # Note: Italic delimiters are processed after bold to ensure double asterisks are handled correctly first
+    nodes = split_nodes_delimiter(nodes, "*", TextType.TEXT_ITALIC)
+    nodes = split_nodes_delimiter(nodes, "_", TextType.TEXT_ITALIC)
+    nodes = split_nodes_delimiter(nodes, "`", TextType.CODE)
+    return nodes
