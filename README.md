@@ -1,1 +1,1 @@
-# static_site_generator
+A Python application for generating static web pages.
