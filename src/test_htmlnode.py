@@ -2,6 +2,8 @@ import unittest
 
 from textnode import TextNode, TextType
 from htmlnode import HTMLNode
+from htmlnode import LeafNode
+
 
 
 
@@ -41,6 +43,31 @@ class TestHTMLNode(unittest.TestCase):
         node = HTMLNode("div", {"class": "container"}, [TextNode("Hello", TextType.TEXT_BOLD)])
         expected_repr = "HTMLNode(div, {'class': 'container'}, [TextNode(Hello, text/bold, None)], None)"
         self.assertEqual(repr(node), expected_repr)
+
+
+class TestLeafNode(unittest.TestCase):
+    def test_to_html(self):
+        node = LeafNode("div", "Hello", {"class": "container"})
+        self.assertEqual(node.to_html(), '<div class="container">Hello</div>')
+        node2 = LeafNode(None, "Hello")
+        self.assertEqual(node2.to_html(), "Hello")
+        node3 = LeafNode("span", "World", {"href": "http://example.com"})
+        self.assertEqual(node3.to_html(), '<span href="http://example.com">World</span>')
+        with self.assertRaises(ValueError):
+            LeafNode("div", None).to_html()
+
+
+
+
+
+
+    def test_repr(self):
+        node = LeafNode("div", "Hello", {"class": "container"})
+        expected_repr = "LeafNode(div, Hello, {'class': 'container'})"
+        self.assertEqual(repr(node), expected_repr)
+
+
+
 
 if __name__ == "__main__":
     unittest.main()
