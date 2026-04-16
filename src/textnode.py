@@ -1,4 +1,6 @@
 from enum import Enum
+from extract_markdown import extract_markdown_images
+from extract_markdown import extract_markdown_links
 
 class TextType(Enum):
     TEXT_PLAIN = "text/plain"
@@ -11,7 +13,7 @@ class TextType(Enum):
     CODE = "code"
 
 
-
+# This file defines the TextNode class, which represents a piece of text with a specific type (e.g. plain text, HTML, markdown, etc.). It also includes a function to convert a TextNode to its corresponding HTML representation based on its type, and a function to split a list of TextNodes by a specified delimiter.
 class TextNode:
     def __init__(self, text: str, text_type: TextType, url: str = None):
         self.text = text
@@ -27,6 +29,7 @@ class TextNode:
         return f"TextNode({self.text}, {self.text_type.value}, {self.url})"
 
 
+# This function takes a TextNode and returns the corresponding HTML string based on the text type. For example, if the text type is TEXT_BOLD, it will return the text wrapped in <b> tags. If the text type is LINK, it will return an <a> tag with the URL and text. If the text type is IMAGE, it will return an <img> tag with the URL and alt text.
 def text_node_to_html(node: TextNode) -> str:
     if node.text_type == TextType.TEXT_PLAIN:
         return node.text
@@ -74,3 +77,51 @@ def split_nodes_delimiter(nodes: list[TextNode], delimiter: str, text_type: Text
             else:
                 result.append(TextNode(parts[i], text_type))
     return result
+
+
+def split_nodes_image(old_nodes: list[TextNode]) -> list[TextNode]:
+    result = []
+    for node in old_nodes:
+        if node.text_type != TextType.TEXT_MARKDOWN:
+            result.append(node)
+            continue
+        images = extract_markdown_images(node.text)
+        if not images:
+            result.append(node)
+            continue
+        last_index = 0
+        for alt_text, url in images:
+            start_index = node.text.find(f"![{alt_text}]({url})", last_index)
+            if start_index == -1:
+                continue
+            if start_index > last_index:
+                result.append(TextNode(node.text[last_index:start_index], TextType.TEXT_PLAIN))
+            result.append(TextNode(alt_text, TextType.IMAGE, url=url))
+            last_index = start_index + len(f"![{alt_text}]({url})")
+        if last_index < len(node.text):
+            result.append(TextNode(node.text[last_index:], TextType.TEXT_PLAIN))
+    return result
+
+def split_nodes_link(old_nodes: list[TextNode]) -> list[TextNode]:
+    result = []
+    for node in old_nodes:
+        if node.text_type != TextType.TEXT_MARKDOWN:
+            result.append(node)
+            continue
+        links = extract_markdown_links(node.text)
+        if not links:
+            result.append(node)
+            continue
+        last_index = 0
+        for link_text, url in links:
+            start_index = node.text.find(f"[{link_text}]({url})", last_index)
+            if start_index == -1:
+                continue
+            if start_index > last_index:
+                result.append(TextNode(node.text[last_index:start_index], TextType.TEXT_PLAIN))
+            result.append(TextNode(link_text, TextType.LINK, url=url))
+            last_index = start_index + len(f"[{link_text}]({url})")
+        if last_index < len(node.text):
+            result.append(TextNode(node.text[last_index:], TextType.TEXT_PLAIN))
+    return result
+

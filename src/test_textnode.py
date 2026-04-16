@@ -3,6 +3,10 @@ import unittest
 from textnode import TextNode, TextType
 from textnode import text_node_to_html
 from textnode import split_nodes_delimiter
+from textnode import split_nodes_image
+from textnode import split_nodes_link
+
+
 
 
 class TestTextNode(unittest.TestCase):
@@ -27,6 +31,8 @@ class TestTextNode(unittest.TestCase):
         node6 = TextNode("This is a text node", TextType.TEXT_BOLD)
         self.assertIsNone(node6.url)
         self.assertEqual(node, node6)
+
+
 
     def test_text_node_to_html(self):
         node = TextNode("This is a text node", TextType.TEXT_PLAIN)
@@ -58,6 +64,8 @@ class TestTextNode(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             text_node_to_html(TextNode("An image", TextType.IMAGE))
+
+
 
     def test_split_nodes_delimiter(self):
         nodes = [
@@ -99,6 +107,36 @@ class TestTextNode(unittest.TestCase):
         self.assertEqual(result2, expected2)
 
 
+
+    def test_split_nodes_image(self):
+        nodes = [
+            TextNode("This is a text node", TextType.TEXT_PLAIN),
+            TextNode("![Alt text](http://example.com/image.jpg)", TextType.TEXT_MARKDOWN),
+            TextNode("This is another text node", TextType.TEXT_PLAIN)
+        ]
+        result = split_nodes_image(nodes)
+        expected = [
+            TextNode("This is a text node", TextType.TEXT_PLAIN),
+            TextNode("Alt text", TextType.IMAGE, url="http://example.com/image.jpg"),
+            TextNode("This is another text node", TextType.TEXT_PLAIN)
+        ]
+        self.assertEqual(result, expected)
+
+
+
+    def test_split_nodes_link(self):
+        nodes = [
+            TextNode("This is a text node", TextType.TEXT_PLAIN),
+            TextNode("[Google](http://google.com)", TextType.TEXT_MARKDOWN),
+            TextNode("This is another text node", TextType.TEXT_PLAIN)
+        ]
+        result = split_nodes_link(nodes)
+        expected = [
+            TextNode("This is a text node", TextType.TEXT_PLAIN),
+            TextNode("Google", TextType.LINK, url="http://google.com"),
+            TextNode("This is another text node", TextType.TEXT_PLAIN)
+        ]
+        self.assertEqual(result, expected)
 
 
 
