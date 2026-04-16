@@ -2,6 +2,7 @@ import unittest
 
 from extract_markdown import extract_markdown_images
 from extract_markdown import extract_markdown_links
+from extract_markdown import markdown_to_blocks
 
 
 
@@ -29,6 +30,28 @@ class TestExtractMarkdown(unittest.TestCase):
             ("Example", "http://example.com")
         ]
         self.assertEqual(extract_markdown_links(markdown_text), expected)
+
+    def test_markdown_to_blocks(self):
+        markdown_text = """
+# Heading 1
+
+This is a paragraph.
+
+## Heading 2
+
+- List item 1
+- List item 2
+
+Another paragraph.
+"""
+        expected = [
+            "# Heading 1",
+            "This is a paragraph.",
+            "## Heading 2",
+            "- List item 1\n- List item 2",
+            "Another paragraph."
+        ]
+        self.assertEqual(markdown_to_blocks(markdown_text), expected)
 
 
 if __name__ == "__main__":

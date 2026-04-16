@@ -132,7 +132,7 @@ def split_nodes_link(old_nodes: list[TextNode]) -> list[TextNode]:
             result.append(TextNode(node.text[last_index:], TextType.TEXT_PLAIN))
     return result
 
-
+# This function takes a string of text and converts it into a list of TextNode objects, where each TextNode represents a portion of the text with a specific type (e.g. plain text, bold, italic, link, image, code). The function processes the text in the following order: it first splits the text into TextNodes based on markdown image syntax, then splits those nodes based on markdown link syntax, then splits those nodes based on bold delimiters (**), then splits those nodes based on italic delimiters (* and _), and finally splits those nodes based on code delimiters (`).
 def text_to_textnodes(text: str) -> list[TextNode]:
     nodes = [TextNode(text, TextType.TEXT_PLAIN)]
     nodes = split_nodes_image(nodes)
