@@ -6,7 +6,7 @@ import shutil
 import sys
 
 
-basepath = sys.argv[1] if len(sys.argv) > 1 else "/"
+basepath = sys.argv[1] if len(sys.argv) > 1 else os.getcwd()
 print(f"Base path: {basepath}")
 
 # This function takes relative source and destination file paths, ensures the destination is clean, recursively reads the contents of the source file and all nested files, and writes them to the destination file. The function logs the path of each copied file to the console.
