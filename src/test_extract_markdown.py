@@ -1,10 +1,14 @@
 import unittest
+from htmlnode import ParentNode, LeafNode
+
 
 from extract_markdown import extract_markdown_images
 from extract_markdown import extract_markdown_links
 from extract_markdown import markdown_to_blocks
 from extract_markdown import block_to_block_type
 from extract_markdown import BlockType
+from extract_markdown import markdown_to_html_node
+
 
 
 
@@ -66,6 +70,37 @@ Another paragraph.
         self.assertEqual(block_to_block_type("> This is a quote."), BlockType.QUOTE)
         self.assertEqual(block_to_block_type("- List item 1\n- List item 2"), BlockType.UNORDERED_LIST)
         self.assertEqual(block_to_block_type("1. First item\n2. Second item"), BlockType.ORDERED_LIST)
+
+
+
+
+
+    def test_markdown_to_html_node(self):
+        markdown_text = "# Heading 1\n\nThis is a paragraph with **bold**.\n\n- Item 1\n- Item 2"
+        expected_node = ParentNode("div", [
+            ParentNode("h1", [LeafNode(None, "Heading 1")]),
+            ParentNode("p", [
+                LeafNode(None, "This is a paragraph with "),
+                LeafNode("b", "bold"),
+                LeafNode(None, "."),
+            ]),
+            ParentNode("ul", [
+                ParentNode("li", [LeafNode(None, "Item 1")]),
+                ParentNode("li", [LeafNode(None, "Item 2")]),
+            ]),
+        ])
+        self.assertEqual(markdown_to_html_node(markdown_text), expected_node)
+
+
+
+
+
+
+
+
+
+
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,4 @@
 from enum import Enum
-from extract_markdown import extract_markdown_images
-from extract_markdown import extract_markdown_links
 
 class TextType(Enum):
     TEXT_PLAIN = "text/plain"
@@ -14,7 +12,7 @@ class TextType(Enum):
 
 # This file defines the TextNode class, which represents a piece of text with a specific type (e.g. plain text, HTML, markdown, etc.). It also includes a function to convert a TextNode to its corresponding HTML representation based on its type, and a function to split a list of TextNodes by a specified delimiter.
 class TextNode:
-    def __init__(self, text: str, text_type: TextType, url: str = None):
+    def __init__(self, text: str, text_type: TextType = TextType.TEXT_PLAIN, url: str = None):
         self.text = text
         self.text_type = text_type
         self.url = url
@@ -30,26 +28,32 @@ class TextNode:
 
 # This function takes a TextNode and returns the corresponding HTML string based on the text type. For example, if the text type is TEXT_BOLD, it will return the text wrapped in <b> tags. If the text type is LINK, it will return an <a> tag with the URL and text. If the text type is IMAGE, it will return an <img> tag with the URL and alt text.
 def text_node_to_html(node: TextNode) -> str:
-    if node.text_type == TextType.TEXT_PLAIN:
-        return node.text
-    elif node.text_type == TextType.TEXT_HTML:
-        return node.text
-    elif node.text_type == TextType.TEXT_ITALIC:
-        return f"<i>{node.text}</i>"
-    elif node.text_type == TextType.TEXT_BOLD:
-        return f"<b>{node.text}</b>"
-    elif node.text_type == TextType.LINK:
-        if not node.url:
-            raise ValueError("Link text nodes must have a URL")
-        return f'<a href="{node.url}">{node.text}</a>'
-    elif node.text_type == TextType.IMAGE:
-        if not node.url:
-            raise ValueError("Image text nodes must have a URL")
-        return f'<img src="{node.url}" alt="{node.text}"/>'
-    elif node.text_type == TextType.CODE:
-        return f"<code>{node.text}</code>"
-    else:
-        raise ValueError(f"Unsupported text type: {node.text_type}")
+    return text_node_to_html_node(node).to_html()
+
+def text_node_to_html_node(text_node: TextNode):
+    from htmlnode import LeafNode
+
+    # Unified mapping for TextType to HTML conversion
+    conversion_map = {
+        TextType.TEXT_PLAIN: (None, text_node.text, None),
+        TextType.TEXT_HTML: (None, text_node.text, None),
+        TextType.TEXT_BOLD: ("b", text_node.text, None),
+        TextType.TEXT_ITALIC: ("i", text_node.text, None),
+        TextType.CODE: ("code", text_node.text, None),
+        TextType.LINK: ("a", text_node.text, {"href": text_node.url}),
+        TextType.IMAGE: ("img", "", {"src": text_node.url, "alt": text_node.text}),
+    }
+
+    if text_node.text_type not in conversion_map:
+        raise ValueError(f"Unsupported text type: {text_node.text_type}")
+
+    tag, value, props = conversion_map[text_node.text_type]
+
+    # Validation for types that require a URL
+    if text_node.text_type in [TextType.LINK, TextType.IMAGE] and not text_node.url:
+        raise ValueError(f"{text_node.text_type.value} nodes require a URL")
+
+    return LeafNode(tag, value, props)
 
  # This function takes a list of TextNode objects returns a list of TextNode objects split by the specified delimiter. The delimiter is not included in the resulting nodes.
 def split_nodes_delimiter(nodes: list[TextNode], delimiter: str, text_type: TextType) -> list[TextNode]:
@@ -83,6 +87,7 @@ represented as a TextNode with the IMAGE text type, and the URL is represented a
 def split_nodes_image(old_nodes: list[TextNode]) -> list[TextNode]:
     result = []
     for node in old_nodes:
+        from extract_markdown import extract_markdown_images
         if node.text_type != TextType.TEXT_PLAIN:
             result.append(node)
             continue
@@ -112,6 +117,7 @@ represented as a TextNode with the LINK text type, and the URL is represented as
 def split_nodes_link(old_nodes: list[TextNode]) -> list[TextNode]:
     result = []
     for node in old_nodes:
+        from extract_markdown import extract_markdown_links
         if node.text_type != TextType.TEXT_PLAIN:
             result.append(node)
             continue
