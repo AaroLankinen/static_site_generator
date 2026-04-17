@@ -24,6 +24,15 @@ def extract_markdown_images(markdown_text):
 def extract_markdown_links(markdown_text):
     return re.findall(r"(?<!!)\[([^\[\]]*)\]\(([^\(\)]*)\)", markdown_text)
 
+# This function takes a markdown text string and returns the title of the markdown document (the first line that starts with "# "). If no such line is found, it raises a ValueError.
+def extract_title(markdown_text):
+    lines = markdown_text.split("\n")
+    for line in lines:
+        if line.startswith("# "):
+            return line[2:].strip()
+    raise ValueError("No title found in markdown text")
+
+
 # This function returns a list of markdown strings representing blocks in the markdown text (e.g. headings, paragraphs, lists, etc.)
 def markdown_to_blocks(markdown_text):
     # Split the markdown text into lines and group them into blocks based on empty lines

@@ -8,6 +8,7 @@ from extract_markdown import markdown_to_blocks
 from extract_markdown import block_to_block_type
 from extract_markdown import BlockType
 from extract_markdown import markdown_to_html_node
+from extract_markdown import extract_title
 
 
 
@@ -90,6 +91,20 @@ Another paragraph.
             ]),
         ])
         self.assertEqual(markdown_to_html_node(markdown_text), expected_node)
+
+    def test_extract_title(self):
+        markdown_text = """
+# My Document Title
+
+This is some content.
+"""
+        self.assertEqual(extract_title(markdown_text), "My Document Title")
+
+        markdown_text_no_title = """
+This document has no title.
+"""
+        with self.assertRaises(ValueError):
+            extract_title(markdown_text_no_title)
 
 
 
